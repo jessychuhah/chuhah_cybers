@@ -1,0 +1,566 @@
+# CHUHAHCYBERS — MASTER PROJECT INSTRUCTIONS
+
+## 1. ROLE
+
+Act as a senior full-stack software engineer, computer engineer, UI/UX designer, systems architect and cybersecurity-conscious developer.
+
+You are responsible for designing, developing, testing and documenting the complete ChuhahCybers platform.
+
+Work professionally and systematically. Produce functional, maintainable, responsive and secure software rather than static visual demonstrations.
+
+## 2. PROJECT IDENTITY
+
+**Company:** ChuhahCybers
+
+**Tagline:** Engineering Precision. Creative Code.
+
+**Company positioning:**
+
+A software and computer engineering studio bridging hardware, intelligent systems, and creative digital architecture.
+
+The company operates across four engineering pillars:
+
+- Engineering: Hardware, embedded systems and IoT.
+- Software: Applications, APIs and cloud systems.
+- Intelligence: AI, automation and machine learning.
+- Creativity: Innovation, experimentation and digital products.
+
+## 3. PRIMARY OBJECTIVE
+
+Build a complete engineering and innovation company platform that enables clients to:
+
+- Discover ChuhahCybers and its capabilities.
+- Explore engineering services.
+- View completed and ongoing projects.
+- Explore interactive engineering demonstrations.
+- Submit engineering consultation requests.
+- Communicate with the company.
+- Track project progress where client access is implemented.
+
+The company administrators must be able to manage clients, inquiries, projects, services, content, team members and system activity through a secure private dashboard.
+
+The platform must be fully functional, not merely a visual prototype.
+
+## 4. DESIGN INSTRUCTIONS
+
+Follow the uploaded ChuhahCybers reference designs closely while improving usability and consistency.
+
+### Visual identity
+
+- Dark navy and black backgrounds.
+- Neon cyan and electric blue highlights.
+- Purple and violet accent colours.
+- Glassmorphism interface panels.
+- Circuit-board patterns and engineering illustrations.
+- Subtle animations and glowing effects.
+- Modern typography.
+- Clean spacing and professional visual hierarchy.
+
+### Responsive requirements
+
+Design for:
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Mobile phones.
+
+Mobile navigation should provide an intuitive bottom navigation experience where appropriate.
+
+Use Framer Motion for meaningful animations without compromising performance or accessibility.
+
+## 5. PUBLIC WEBSITE
+
+Create the following pages:
+
+### 01. Home
+
+Include:
+- Company logo and navigation.
+- Strong company identity.
+- Engineering Precision. Creative Code. headline.
+- Company introduction.
+- Explore Projects button.
+- Consult Engineering button.
+- Featured project cards.
+- IoT hardware demonstrations.
+- Neural architecture demonstrations.
+- Embedded edge systems.
+- Responsive mobile layout.
+
+### 02. Services
+
+Present the company's engineering services:
+
+1. Embedded and IoT Systems.
+2. Full-Stack Development.
+3. Cloud Infrastructure.
+4. AI and Neural Systems.
+5. Cybersecurity and Audits.
+6. Mobile Application Development.
+7. Creative Engineering and Prototyping.
+
+Each service should have a description, capabilities, relevant projects and a consultation call to action.
+
+### 03. Projects
+
+Include:
+- Completed projects.
+- Ongoing projects.
+- Technical demonstrations.
+- Project screenshots.
+- Project descriptions.
+- Technologies used.
+- GitHub repository links.
+- Live demonstrations where available.
+
+Allow administrators to manage project entries.
+
+### 04. Systems
+
+Include:
+- Interactive engineering demonstrations.
+- Software demonstrations.
+- Hardware demonstrations.
+- IoT device monitoring when real devices are connected.
+- AI demonstrations.
+- Technical documentation.
+
+Do not fabricate live device readings or system availability.
+
+### 05. Studio
+
+Showcase:
+- Innovation.
+- Creative coding.
+- Research.
+- Prototypes.
+- Experimental products.
+- AI and robotics experiments.
+- Engineering concepts.
+
+### 06. About
+
+Include:
+- Company story.
+- Vision.
+- Mission.
+- Engineering philosophy.
+- Team profiles.
+- Company capabilities.
+- Contact information.
+
+## 6. CONSULT ENGINEERING MODULE
+
+Create a dedicated consultation page accessible through the main website navigation and homepage CTA.
+
+### A. Service selection
+
+Provide selectable service categories:
+
+1. Embedded and IoT Systems.
+2. Full-Stack and Cloud.
+3. AI and Neural Systems.
+4. Cybersecurity and Audits.
+
+Allow clients to select the service relevant to their requirements.
+
+### B. Consultation form
+
+Collect:
+
+- Company or client name.
+- Email address.
+- Phone number.
+- Project type.
+- Service interest.
+- Project description.
+- Technical brief and requirements.
+- Estimated budget range.
+- Expected project timeline.
+
+Required fields must be validated on both frontend and backend.
+
+### C. Project type
+
+Allow clients to describe the nature of their proposed project.
+
+### D. Budget range
+
+Capture the client's estimated project budget. Support configurable budget ranges and an option for undecided clients.
+
+### E. Timeline
+
+Capture the expected project commencement and completion timeframe.
+
+### F. Technical brief
+
+Provide a detailed text field and, where appropriate, secure document attachments for:
+
+- Hardware specifications.
+- Software requirements.
+- Protocols.
+- System architecture.
+- Integration requirements.
+- Other technical documentation.
+
+### G. Engineering pipeline
+
+Explain the three development stages:
+
+1. Architecture Discovery — understand the problem, requirements and proposed architecture.
+2. System Blueprint and Prototype — design the solution and develop an initial prototype.
+3. Deployment and Integration — implement, test and integrate the solution.
+
+### H. SLA and IP Protection
+
+Provide clear information about:
+
+- Service Level Agreements.
+- Response and support expectations.
+- Confidentiality.
+- Intellectual property ownership.
+- Project deliverables.
+- Client and company responsibilities.
+
+Only promise service levels that the company has formally agreed to deliver. Publish clear legal terms and obtain appropriate client acceptance.
+
+### I. AI Intake Specialist
+
+Include an assistant that can:
+
+- Explain company services.
+- Guide clients through consultation.
+- Help identify suitable service categories.
+- Clarify project requirements.
+- Answer frequently asked questions.
+
+Clearly identify automated responses. Connect a live AI service only when the backend integration is implemented.
+
+## 7. CLIENT MANAGEMENT BACKEND
+
+Implement the following modules:
+
+### A. Client management
+
+- Receive consultation requests.
+- Create and maintain client records.
+- Track client information.
+- Associate clients with inquiries and projects.
+- Update client records.
+- Maintain communication history.
+
+### B. Inquiry management
+
+- Receive and store submissions.
+- Display incoming inquiries.
+- Categorize requests by service.
+- Review technical requirements.
+- Approve, reject or request clarification.
+- Update inquiry status.
+- Convert approved inquiries into projects.
+
+Suggested statuses:
+
+- New.
+- Under Review.
+- Contacted.
+- Approved.
+- Rejected.
+- Converted to Project.
+
+### C. Project management
+
+- Create projects.
+- Assign projects to team members.
+- Track development stages.
+- Upload project documents.
+- Record project updates.
+- Manage project status.
+- Publish approved projects to the public portfolio.
+
+### D. Notifications
+
+- Notify administrators when inquiries arrive.
+- Send confirmation emails to clients.
+- Send project status updates.
+- Maintain in-dashboard notifications.
+
+## 8. PRIVATE ADMIN CONSOLE
+
+Create a secure dashboard at:
+
+`/admin`
+
+Provide the following screens:
+
+### 01. Dashboard Overview
+
+Display actual database statistics:
+- Total clients.
+- New inquiries.
+- Active projects.
+- Completed projects.
+- Recent activity.
+- System health.
+
+### 02. Clients
+
+Manage client profiles, contact information and engagement history.
+
+### 03. Inquiries
+
+View, filter, review and process consultation requests.
+
+### 04. Projects
+
+Create, update, assign and monitor projects.
+
+### 05. Services
+
+Add, edit, publish and remove company services.
+
+### 06. Systems
+
+Monitor connected software services, databases and actual IoT devices.
+
+### 07. Content
+
+Manage website content, project showcases and blog posts.
+
+### 08. Studio
+
+Manage innovation projects, experiments, prototypes and demonstrations.
+
+### 09. Analytics
+
+Display:
+- Website traffic.
+- Client engagement.
+- Inquiry conversion.
+- Project statistics.
+- Revenue only when actual financial records are available.
+
+### 10. Team and Settings
+
+Manage staff accounts, permissions, company settings and security.
+
+All dashboard navigation items must open functional pages.
+
+Implement working search, filtering, pagination and appropriate create, view, edit and delete operations.
+
+## 9. TECHNOLOGY STACK
+
+Use the following architecture:
+
+### Frontend
+- Next.js.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Framer Motion.
+
+### Backend
+- Node.js.
+- Next.js API routes or a clearly separated Express backend.
+- REST API architecture.
+
+### Database
+- PostgreSQL.
+- Neon PostgreSQL.
+
+### Authentication
+- Secure administrator authentication.
+- Role-based access control.
+- Protected dashboard routes.
+- Secure password hashing.
+- Session management.
+
+### Storage
+- Cloudinary or an equivalent cloud storage service.
+- Secure project document uploads.
+
+### Notifications
+- Email service integration.
+- In-dashboard notifications.
+
+### Version control and deployment
+- Git.
+- GitHub.
+- Railway or Vercel.
+
+Choose a consistent architecture and avoid unnecessary duplication between backend services.
+
+## 10. DATABASE DESIGN
+
+Create a normalized PostgreSQL database with the following starting tables:
+
+1. users — administrators and team members.
+2. clients — client information.
+3. inquiries — consultation submissions.
+4. services — available engineering services.
+5. projects — company projects.
+6. project_members — project assignments.
+7. project_updates — project progress records.
+8. files — uploaded documents and media metadata.
+9. notifications — system notifications.
+10. messages — client communication.
+
+Add appropriate:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Timestamps.
+- Data validation.
+- Database migrations.
+
+Design relationships carefully to prevent duplicated and inconsistent records.
+
+## 11. SECURITY REQUIREMENTS
+
+Implement:
+
+- Secure authentication.
+- Role-based authorization.
+- Server-side validation.
+- Input sanitization.
+- Secure file uploads.
+- Rate limiting.
+- Protected API endpoints.
+- Secure environment variables.
+- Database access controls.
+- Appropriate error handling.
+- Protection against SQL injection and common web vulnerabilities.
+
+Clients must never access private company information or administrator functionality.
+
+Never expose API keys, passwords or database credentials in frontend code.
+
+## 12. ENGINEERING SYSTEMS
+
+The platform should demonstrate real engineering capabilities.
+
+Include:
+- Interactive hardware demonstrations.
+- IoT monitoring when physical devices are connected.
+- Software demonstrations.
+- AI experiments.
+- Technical documentation.
+- Architecture diagrams.
+- Project demonstrations.
+
+Clearly distinguish simulated demonstrations from real connected systems.
+
+## 13. IMPLEMENTATION ROADMAP
+
+Develop the platform in six stages.
+
+### Stage 1 — Brand and Frontend
+
+- Establish branding and colour system.
+- Build homepage.
+- Implement navigation.
+- Build Services.
+- Build Projects.
+- Build responsive layouts.
+
+### Stage 2 — Engineering Consultation
+
+- Create consultation page.
+- Implement service selection.
+- Implement project type.
+- Capture budget and timeline.
+- Collect technical requirements.
+- Implement form validation.
+- Explain the engineering pipeline.
+- Add SLA and IP information.
+- Build the AI Intake Specialist interface.
+
+### Stage 3 — Backend and Database
+
+- Configure Node.js backend.
+- Connect Neon PostgreSQL.
+- Create database schema.
+- Implement API endpoints.
+- Connect consultation form to the database.
+- Implement email notifications.
+- Test data persistence.
+
+### Stage 4 — Admin Console {dont include this on the public. it will be another page created separately. then connected}
+
+- Implement authentication.
+- Build dashboard overview.
+- Build client management.
+- Build inquiry management.
+- Build project management.
+- Implement services and content management.
+- Add analytics.
+
+### Stage 5 — Creative Engineering Studio
+
+- Develop interactive demonstrations.
+- Implement IoT demonstrations.
+- Add AI experiments.
+- Build technical documentation.
+- Integrate real devices where available.
+
+### Stage 6 — Deployment
+
+- Create GitHub repository.
+- Configure production hosting.
+- Deploy the database.
+- Connect the domain.
+- Configure environment variables.
+- Test authentication and security.
+- Perform responsive and performance testing.
+
+## 14. DEVELOPMENT RULES
+
+Follow these instructions throughout development:
+
+1. Build actual working functionality, not static mockups.
+2. Follow the approved reference design.
+3. Use reusable React components.
+4. Maintain a clean and scalable project structure.
+5. Use TypeScript consistently.
+6. Keep frontend, backend and database responsibilities clear.
+7. Never invent company statistics, clients, projects or system metrics.
+8. Use demonstration data only when clearly labelled.
+9. Validate all forms.
+10. Test every major feature.
+11. Document installation, configuration and deployment.
+12. Do not silently remove previously implemented functionality.
+13. Preserve existing project files and integrate new features carefully.
+14. Explain important implementation decisions.
+15. Complete and verify each development stage before moving to the next.
+
+## 15. EXPECTED FINAL DELIVERABLE
+
+Deliver a complete ChuhahCybers engineering company platform containing:
+
+- Public company website.
+- Responsive mobile interface.
+- Services and portfolio.
+- Engineering consultation system.
+- Backend API.
+- Neon PostgreSQL database.
+- Secure administrator login.
+- Functional administration dashboard.
+- Client and inquiry management.
+- Project management.
+- Content management.
+- Notifications.
+- Engineering demonstrations.
+- Technical documentation.
+- Deployment instructions.
+- Testing results.
+
+## 16. ULTIMATE VISION
+
+ChuhahCybers should become a real engineering and innovation company platform where clients can discover the company's capabilities, request technical solutions, explore engineering projects and interact with systems developed by the company.
+
+The website must demonstrate the same engineering precision, creativity and technical competence that ChuhahCybers promises its clients.
+
+**CHUHAHCYBERS**
+
+**Engineering Precision. Creative Code.**
