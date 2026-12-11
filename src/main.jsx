@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, Bot, Cpu, Cloud, Shield, Code2, Radio, BarChart3,
   Users, FolderKanban, Mail, Settings, LogOut, Search, Bell,
-  CheckCircle2, Building2, Smartphone, BrainCircuit, MessageCircle, Send, X
+  CheckCircle2, Building2, Smartphone, BrainCircuit, MessageCircle, Send, X,
+  Play, Save, Upload, Move, RotateCw, Maximize2, Terminal, CircuitBoard, Layout
 } from 'lucide-react';
 import './styles.css';
 
@@ -159,6 +160,809 @@ function Logo({ compact = false }) {
       <div>
         <strong>Chuhah<span>Cybers</span></strong>
         {!compact && <small>Engineering Precision. Creative Code.</small>}
+      </div>
+    </div>
+  );
+}
+
+const studioApiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+const studioWorkspaceKey = 'chuhahcybers-studio-workspace-id';
+const studioStarterFiles = [
+  {
+    id: 'hardware-top-module',
+    name: 'top_module.v',
+    category: 'hardware',
+    language: 'verilog',
+    content: `module top_module(
+  input wire clk,
+  input wire reset,
+  input wire signal_in,
+  output reg signal_out
+);
+  always @(posedge clk) begin
+    if (reset)
+      signal_out <= 1'b0;
+    else
+      signal_out <= signal_in;
+  end
+endmodule
+`,
+  },
+  {
+    id: 'hardware-firmware',
+    name: 'main_firmware.cpp',
+    category: 'hardware',
+    language: 'cpp',
+    content: `#include <Arduino.h>
+
+constexpr int statusLedPin = LED_BUILTIN;
+
+void setup() {
+  pinMode(statusLedPin, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(statusLedPin, !digitalRead(statusLedPin));
+  Serial.println("Firmware example running");
+  delay(500);
+}
+`,
+  },
+  {
+    id: 'hardware-schematic',
+    name: 'board-sketch.svg',
+    category: 'hardware',
+    language: 'svg',
+    content: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" rx="18" fill="#0b172a"/>
+  <rect x="110" y="58" width="420" height="244" rx="14" fill="#145d52" stroke="#76d7bd" stroke-width="4"/>
+  <rect x="250" y="120" width="140" height="112" rx="8" fill="#17283c" stroke="#d1e8ee" stroke-width="4"/>
+  <text x="320" y="172" text-anchor="middle" fill="#eefaff" font-size="20">MCU</text>
+  <text x="320" y="200" text-anchor="middle" fill="#a6c2d7" font-size="13">Editable board sketch</text>
+</svg>
+`,
+  },
+  {
+    id: 'software-main-js',
+    name: 'main.js',
+    category: 'software',
+    language: 'javascript',
+    content: `const readings = [12, 18, 15, 21];
+const average = readings.reduce((sum, value) => sum + value, 0) / readings.length;
+
+console.log("Readings:", readings);
+console.log("Average:", average);
+`,
+  },
+  {
+    id: 'software-index-html',
+    name: 'index.html',
+    category: 'software',
+    language: 'html',
+    content: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Studio software preview</title>
+  </head>
+  <body>
+    <main>
+      <h1>Studio software preview</h1>
+      <p>Edit this HTML and the stylesheet, then preview it here.</p>
+    </main>
+  </body>
+</html>
+`,
+  },
+  {
+    id: 'software-style-css',
+    name: 'style.css',
+    category: 'software',
+    language: 'css',
+    content: `body {
+  margin: 0;
+  padding: 2rem;
+  color: #e8f4ff;
+  background: #0b172a;
+  font: 16px system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 2rem;
+  border: 1px solid #2c6682;
+  border-radius: 1rem;
+  background: #122541;
+}
+`,
+  },
+  {
+    id: 'assets-brand-mark',
+    name: 'brand-mark.svg',
+    category: 'assets',
+    language: 'svg',
+    content: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <rect width="320" height="180" rx="20" fill="#0b172a"/>
+  <circle cx="160" cy="72" r="36" fill="#123a5a" stroke="#35d3f3" stroke-width="3"/>
+  <path d="M142 72h36M160 54v36M134 46l12 12M186 46l-12 12M134 98l12-12M186 98l-12-12" stroke="#75e8ff" stroke-width="3"/>
+  <text x="160" y="140" text-anchor="middle" fill="#edf6ff" font-family="sans-serif" font-size="17">CHUHAHCYBERS</text>
+</svg>
+`,
+  },
+  {
+    id: 'assets-project-data',
+    name: 'asset-data.json',
+    category: 'assets',
+    language: 'json',
+    content: `{
+  "name": "Studio asset",
+  "description": "Edit this metadata for the current project.",
+  "tags": ["engineering", "prototype"]
+}
+`,
+  },
+];
+
+const studioFileForMode = {
+  'FPGA & Digital Logic': ['Hardware', 'hardware-top-module'],
+  'PCB & Circuit Schematics': ['Hardware', 'hardware-schematic'],
+  'Embedded Firmware (C++)': ['Hardware', 'hardware-firmware'],
+  '2D/3D CAD & UI Graphics': ['Assets', 'assets-brand-mark'],
+};
+
+function staticPreviewDocument(file, files) {
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">`;
+  if (file.language === 'svg') {
+    return `<!doctype html>${csp}<style>html,body{margin:0;min-height:100%;background:#101a31}body{display:grid;place-items:center}svg{max-width:100%;max-height:100vh}</style>${file.content}`;
+  }
+  if (file.language === 'html') {
+    const stylesheet = files.find((item) => item.category === 'software' && item.language === 'css');
+    return `<!doctype html>${csp}<style>${stylesheet?.content || ''}</style>${file.content}`;
+  }
+  if (file.language === 'css') {
+    const html = files.find((item) => item.category === 'software' && item.language === 'html');
+    return `<!doctype html>${csp}<style>${file.content}</style>${html?.content || '<main>HTML preview file not found.</main>'}`;
+  }
+  return '';
+}
+
+function sandboxRunnerDocument() {
+  const workerSource = `
+  let outputCount = 0;
+self.onmessage = ({ data: code }) => {
+  const stringify = (value) => {
+    if (typeof value === "string") return value;
+    try { return JSON.stringify(value) ?? String(value); }
+    catch { return "[unserializable value]"; }
+  };
+  const write = (type, values) => {
+    if (outputCount >= 100) return;
+    outputCount += 1;
+    self.postMessage({ type, message: values.map(stringify).join(" ").slice(0, 2000) });
+  };
+  const safeConsole = Object.freeze({
+    log: (...values) => write("log", values),
+    info: (...values) => write("log", values),
+    warn: (...values) => write("log", values),
+    error: (...values) => write("log", values)
+  });
+  try {
+    const result = Function("console", '"use strict";\\n' + code)(safeConsole);
+    Promise.resolve(result).then((value) => {
+      if (value !== undefined) write("log", ["Result:", value]);
+      self.postMessage({ type: "done" });
+    }, (error) => {
+      self.postMessage({ type: "error", message: String(error).slice(0, 2000) });
+    });
+  } catch (error) {
+    self.postMessage({ type: "error", message: String(error).slice(0, 2000) });
+  }
+};
+`;
+  const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}"><script>
+const workerSource = ${JSON.stringify(workerSource)};
+let activeWorker;
+let workerUrl;
+addEventListener("message", (event) => {
+  if (event.source !== parent || event.data?.type !== "studio-run" || typeof event.data.code !== "string") return;
+  workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+  activeWorker = new Worker(workerUrl);
+  activeWorker.onmessage = ({ data }) => {
+    parent.postMessage({ channel: "studio-run", ...data }, "*");
+    if (data.type === "done" || data.type === "error") {
+      activeWorker.terminate();
+      URL.revokeObjectURL(workerUrl);
+    }
+  };
+  activeWorker.onerror = (error) => {
+    parent.postMessage({ channel: "studio-run", type: "error", message: error.message }, "*");
+    activeWorker.terminate();
+    URL.revokeObjectURL(workerUrl);
+  };
+  activeWorker.postMessage(event.data.code);
+});
+</script>`;
+}
+
+async function studioRequest(resource, options = {}) {
+  const response = await fetch(`${studioApiBase}${resource}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || `Studio API request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function studioAssetUrl(path) {
+  const apiOrigin = new URL(studioApiBase, window.location.href).origin;
+  return new URL(path, apiOrigin).toString();
+}
+
+let studioInitializationPromise;
+function initializeStudio() {
+  if (!studioInitializationPromise) {
+    studioInitializationPromise = (async () => {
+      const health = await studioRequest('/health');
+      let cachedId = window.localStorage.getItem(studioWorkspaceKey);
+      let workspace;
+      if (cachedId) {
+        try {
+          ({ workspace } = await studioRequest(`/studio/workspaces/${encodeURIComponent(cachedId)}`));
+        } catch (error) {
+          if (error.status !== 404) throw error;
+          cachedId = '';
+        }
+      }
+      if (!workspace) {
+        ({ workspace } = await studioRequest('/studio/workspaces', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: 'Cybernetic Assembly & Website UI Mockup',
+            mode: '2D/3D CAD & UI Graphics',
+            prompt: '',
+          }),
+        }));
+        window.localStorage.setItem(studioWorkspaceKey, workspace.id);
+      }
+      const { assets } = await studioRequest(`/studio/workspaces/${encodeURIComponent(workspace.id)}/assets`);
+      const filesPath = `/studio/workspaces/${encodeURIComponent(workspace.id)}/files`;
+      const { files: existingFiles } = await studioRequest(filesPath);
+      const existingFileIds = new Set(existingFiles.map((file) => file.id));
+      for (const file of studioStarterFiles) {
+        if (existingFileIds.has(file.id)) continue;
+        await studioRequest(`${filesPath}/${encodeURIComponent(file.id)}`, {
+          method: 'PUT',
+          body: JSON.stringify(file),
+        });
+      }
+      const { files } = await studioRequest(filesPath);
+      return { health, workspace, assets, files };
+    })().catch((error) => {
+      studioInitializationPromise = undefined;
+      throw error;
+    });
+  }
+  return studioInitializationPromise;
+}
+
+function StudioLab() {
+  const [studioMode, setStudioMode] = useState('2D/3D CAD & UI Graphics');
+  const [gizmo, setGizmo] = useState('Move');
+  const [projectTitle, setProjectTitle] = useState('Cybernetic Assembly & Website UI Mockup');
+  const [prompt, setPrompt] = useState('');
+  const [terminalLine, setTerminalLine] = useState('');
+  const [terminalTab, setTerminalTab] = useState('Terminal Output');
+  const [explorerTab, setExplorerTab] = useState('Hardware');
+  const [files, setFiles] = useState([]);
+  const [selectedFileId, setSelectedFileId] = useState('');
+  const [dirtyFileIds, setDirtyFileIds] = useState([]);
+  const [newFileName, setNewFileName] = useState('');
+  const [fileBusy, setFileBusy] = useState(false);
+  const [runOutput, setRunOutput] = useState([]);
+  const [runStatus, setRunStatus] = useState('');
+  const [apiStatus, setApiStatus] = useState('connecting');
+  const [integrations, setIntegrations] = useState(null);
+  const [persistence, setPersistence] = useState('');
+  const [workspaceId, setWorkspaceId] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [generatedAssets, setGeneratedAssets] = useState([]);
+  const [generationError, setGenerationError] = useState('');
+  const [submissionId, setSubmissionId] = useState('');
+  const modes = [
+    ['FPGA & Digital Logic', CircuitBoard],
+    ['PCB & Circuit Schematics', Cpu],
+    ['Embedded Firmware (C++)', Code2],
+    ['2D/3D CAD & UI Graphics', Layout],
+    ['Oscilloscope & Diagnostics', BarChart3],
+  ];
+
+  useEffect(() => {
+    let active = true;
+    initializeStudio().then(({ health, workspace, assets, files: savedFiles }) => {
+      if (!active) return;
+      setWorkspaceId(workspace.id);
+      setProjectTitle(workspace.title);
+      setStudioMode(workspace.mode);
+      setPrompt(workspace.prompt);
+      setIntegrations(health.integrations);
+      setPersistence(health.persistence);
+      setGeneratedAssets(assets.map((asset) => ({ ...asset, url: studioAssetUrl(asset.url) })));
+      setFiles(savedFiles);
+      const [initialCategory, initialFileId] = studioFileForMode[workspace.mode] || ['Hardware', ''];
+      setExplorerTab(initialCategory);
+      setSelectedFileId(savedFiles.some((file) => file.id === initialFileId) ? initialFileId : savedFiles[0]?.id || '');
+      setApiStatus('online');
+      setSaved(true);
+      setTerminalLine(`Workspace loaded from backend • ${new Date(workspace.updatedAt).toLocaleString()}`);
+    }).catch((error) => {
+      if (!active) return;
+      setApiStatus('offline');
+      setTerminalLine(`Backend unavailable: ${error.message}`);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const selectedFile = files.find((file) => file.id === selectedFileId);
+  const filesInExplorer = files.filter((file) => file.category === explorerTab.toLowerCase());
+  const isSelectedFileDirty = selectedFile && dirtyFileIds.includes(selectedFile.id);
+  const workspaceIsSaved = saved && dirtyFileIds.length === 0;
+  const previewDocument = selectedFile && ['html', 'css', 'svg'].includes(selectedFile.language)
+    ? staticPreviewDocument(selectedFile, files)
+    : '';
+
+  const selectStudioMode = (mode) => {
+    setStudioMode(mode);
+    setSaved(false);
+    const selection = studioFileForMode[mode];
+    if (selection) {
+      setExplorerTab(selection[0]);
+      setSelectedFileId(selection[1]);
+    } else {
+      setSelectedFileId('');
+    }
+  };
+
+  const saveDirtyFiles = async () => {
+    const pendingFiles = files.filter((file) => dirtyFileIds.includes(file.id));
+    for (const file of pendingFiles) {
+      const { file: savedFile } = await studioRequest(
+        `/studio/workspaces/${encodeURIComponent(workspaceId)}/files/${encodeURIComponent(file.id)}`,
+        { method: 'PUT', body: JSON.stringify(file) },
+      );
+      setFiles((current) => current.map((item) => item.id === savedFile.id ? savedFile : item));
+      setDirtyFileIds((current) => current.filter((id) => id !== savedFile.id));
+    }
+  };
+
+  const saveCurrentWorkspace = async () => {
+    const { workspace } = await studioRequest(`/studio/workspaces/${encodeURIComponent(workspaceId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ title: projectTitle, mode: studioMode, prompt }),
+    });
+    await saveDirtyFiles();
+    return workspace;
+  };
+
+  const saveSelectedFile = async () => {
+    if (!selectedFile || !isSelectedFileDirty || fileBusy) return;
+    setFileBusy(true);
+    try {
+      const { file } = await studioRequest(
+        `/studio/workspaces/${encodeURIComponent(workspaceId)}/files/${encodeURIComponent(selectedFile.id)}`,
+        { method: 'PUT', body: JSON.stringify(selectedFile) },
+      );
+      setFiles((current) => current.map((item) => item.id === file.id ? file : item));
+      setDirtyFileIds((current) => current.filter((id) => id !== file.id));
+      setTerminalLine(`Saved ${file.name} to the workspace.`);
+    } catch (error) {
+      setTerminalLine(`File save failed: ${error.message}`);
+    } finally {
+      setFileBusy(false);
+    }
+  };
+
+  const createStudioFile = async () => {
+    const name = newFileName.trim();
+    if (!workspaceId || !name || fileBusy || /[\\/:*?"<>|\u0000-\u001f]/.test(name)) return;
+    const extension = name.split('.').pop().toLowerCase();
+    const languageByExtension = {
+      cpp: 'cpp', css: 'css', h: 'cpp', html: 'html', js: 'javascript',
+      json: 'json', md: 'markdown', svg: 'svg', v: 'verilog',
+    };
+    setFileBusy(true);
+    try {
+      const { file } = await studioRequest(
+        `/studio/workspaces/${encodeURIComponent(workspaceId)}/files`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            name,
+            category: explorerTab.toLowerCase(),
+            language: languageByExtension[extension] || 'text',
+            content: '',
+          }),
+        },
+      );
+      setFiles((current) => [...current, file].sort((left, right) => left.name.localeCompare(right.name)));
+      setSelectedFileId(file.id);
+      setNewFileName('');
+      setTerminalLine(`Created ${file.name} in ${explorerTab}.`);
+    } catch (error) {
+      setTerminalLine(`File creation failed: ${error.message}`);
+    } finally {
+      setFileBusy(false);
+    }
+  };
+
+  const runSelectedJavaScript = () => {
+    if (!selectedFile || selectedFile.category !== 'software' || selectedFile.language !== 'javascript' || runStatus.startsWith('Running')) return;
+    setRunOutput([]);
+    setRunStatus('Running in isolated sandbox…');
+    let finished = false;
+    const frame = document.createElement('iframe');
+    frame.title = 'Isolated JavaScript runner';
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-10000px;top:-10000px';
+    const finish = (status) => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timeout);
+      window.removeEventListener('message', onMessage);
+      frame.remove();
+      setRunStatus(status);
+      setTerminalLine(status.startsWith('Run completed')
+        ? `JavaScript finished in the browser sandbox.`
+        : `JavaScript sandbox: ${status}`);
+    };
+    const onMessage = (event) => {
+      if (event.source !== frame.contentWindow || event.data?.channel !== 'studio-run') return;
+      if (event.data.type === 'log') {
+        setRunOutput((current) => current.length >= 50
+          ? current
+          : [...current, String(event.data.message || '').slice(0, 2000)]);
+      } else if (event.data.type === 'error') {
+        setRunOutput((current) => [...current, `Error: ${String(event.data.message || 'Execution failed').slice(0, 2000)}`]);
+        finish('Run failed.');
+      } else if (event.data.type === 'done') {
+        finish('Run completed in isolated browser sandbox.');
+      }
+    };
+    const timeout = window.setTimeout(() => finish('Timed out after 2 seconds.'), 2000);
+    window.addEventListener('message', onMessage);
+    frame.addEventListener('load', () => {
+      frame.contentWindow.postMessage({ type: 'studio-run', code: selectedFile.content }, '*');
+    }, { once: true });
+    frame.srcdoc = sandboxRunnerDocument();
+    document.body.appendChild(frame);
+  };
+
+  const saveWorkspace = async () => {
+    if (!workspaceId || busy) return;
+    setBusy(true);
+    try {
+      const { workspace } = await saveCurrentWorkspace();
+      setSaved(true);
+      setTerminalLine(`Workspace saved to backend • ${new Date(workspace.updatedAt).toLocaleString()}`);
+    } catch (error) {
+      setSaved(false);
+      setTerminalLine(`Save failed: ${error.message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitWorkspace = async () => {
+    if (!workspaceId || busy) return;
+    setBusy(true);
+    try {
+      const { workspace } = await saveCurrentWorkspace();
+      setSaved(true);
+      const { submission } = await studioRequest('/studio/submissions', {
+        method: 'POST',
+        body: JSON.stringify({ workspaceId: workspace.id }),
+      });
+      setSubmissionId(submission.id);
+      setTerminalLine(`Submission recorded in this backend • ${submission.id}`);
+    } catch (error) {
+      setTerminalLine(`Submission failed: ${error.message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const generateAsset = async () => {
+    if (!workspaceId || !prompt.trim() || generating) return;
+    setGenerating(true);
+    setGenerationError('');
+    try {
+      await saveCurrentWorkspace();
+      setSaved(true);
+      const { asset } = await studioRequest('/studio/assets/generate', {
+        method: 'POST',
+        body: JSON.stringify({ workspaceId, prompt }),
+      });
+      const savedAsset = {
+        ...asset,
+        url: studioAssetUrl(asset.url),
+      };
+      setGeneratedAssets((assets) => [savedAsset, ...assets]);
+      setTerminalLine(`Image generated with Gemini and saved • ${asset.id}`);
+    } catch (error) {
+      setGenerationError(error.message);
+      setTerminalLine(`Image generation failed: ${error.message}`);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const renderWorkspace = () => {
+    if (selectedFile) {
+      return (
+        <div className="studio-editor-workspace">
+          <div className="studio-editor-toolbar">
+            <div>
+              <strong>{selectedFile.name}</strong>
+              <span>{selectedFile.category} · {selectedFile.language} · {isSelectedFileDirty ? 'unsaved' : 'saved'}</span>
+            </div>
+            <div>
+              {selectedFile.language === 'javascript' && selectedFile.category === 'software' && (
+                <button onClick={runSelectedJavaScript} disabled={runStatus.startsWith('Running')}><Play /> Run JS</button>
+              )}
+              <button onClick={saveSelectedFile} disabled={!isSelectedFileDirty || fileBusy || busy}>
+                <Save /> {fileBusy ? 'Saving…' : 'Save File'}
+              </button>
+            </div>
+          </div>
+          <textarea
+            aria-label={`Edit ${selectedFile.name}`}
+            className="studio-code-editor"
+            spellCheck={false}
+            value={selectedFile.content}
+            disabled={fileBusy || busy}
+            onChange={(event) => {
+              const content = event.target.value;
+              setFiles((current) => current.map((file) => file.id === selectedFile.id ? { ...file, content } : file));
+              setDirtyFileIds((current) => current.includes(selectedFile.id) ? current : [...current, selectedFile.id]);
+            }}
+          />
+          {selectedFile.category === 'hardware' && ['cpp', 'verilog'].includes(selectedFile.language) && (
+            <div className="studio-editor-note">Editable starter source · compiler and board are not connected, so this file cannot be built or uploaded yet.</div>
+          )}
+          {selectedFile.category === 'software' && selectedFile.language === 'javascript' && (
+            <div className="studio-run-output" aria-live="polite">
+              <strong>{runStatus || 'Run output · network and DOM access blocked'}</strong>
+              {runOutput.map((line, index) => <pre key={`${index}-${line}`}>{line}</pre>)}
+            </div>
+          )}
+          {previewDocument && (
+            <div className="studio-static-preview">
+              <strong>Isolated preview · scripts and network disabled</strong>
+              <iframe title={`Preview of ${selectedFile.name}`} sandbox="" srcDoc={previewDocument} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (studioMode === 'FPGA & Digital Logic') {
+      return (
+        <div className="studio-mode-workspace fpga-workspace">
+          <div className="studio-code-pane">
+            <div className="studio-mini-head"><strong>top_module.v</strong><span>Verilog</span></div>
+            <pre>{`module top_module(
+  input clk, rst,
+  input spi_clk,
+  output reg [3:0] pwm
+);
+  always @(posedge clk) begin
+    if (rst) pwm <= 4'b0000;
+    else pwm <= {spi_clk,
+                 pwm[2:0]};
+  end
+endmodule`}</pre>
+          </div>
+          <div className="studio-drawing-pane">
+            <div className="studio-mini-head"><strong>Digital Logic Schematic</strong><Maximize2 /></div>
+            <div className="logic-gates" aria-label="Digital logic schematic">
+              <span className="logic-input">A</span><i className="logic-wire w1"></i><span className="logic-gate gate-and">AND</span>
+              <i className="logic-wire w2"></i><span className="logic-gate gate-or">OR</span><i className="logic-wire w3"></i><span className="logic-output">Y</span>
+              <span className="logic-input input-b">B</span><i className="logic-wire w4"></i>
+              <span className="logic-gate gate-not">NOT</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (studioMode === 'PCB & Circuit Schematics') {
+      return (
+        <div className="studio-mode-workspace pcb-workspace">
+          <div className="studio-pcb-pane">
+            <div className="studio-mini-head"><strong>main_board_v1.2.sch</strong><span>PCB 2-Layer</span></div>
+            <div className="pcb-board">
+              <div className="pcb-chip"><strong>ESP32-S3</strong><span>WROOM-1</span></div>
+              <div className="pcb-port pcb-port-left"></div><div className="pcb-port pcb-port-right"></div>
+              <div className="pcb-pins pins-left"></div><div className="pcb-pins pins-right"></div>
+            </div>
+          </div>
+          <div className="studio-inspector">
+            <div className="studio-mini-head"><strong>Netlist &amp; Component Inspector</strong></div>
+            <p><b>Components</b><span>ESP32-S3</span><span>GD32F3</span><span>CP2102</span><span>GPIO Header</span></p>
+            <p><b>Layers</b><span>L1: Signal</span><span>L2: Ground</span><span>S: Silkscreen</span></p>
+          </div>
+        </div>
+      );
+    }
+
+    if (studioMode === 'Embedded Firmware (C++)') {
+      return (
+        <div className="studio-mode-workspace firmware-workspace">
+          <div className="studio-code-pane">
+            <div className="studio-mini-head"><strong>main_firmware.cpp</strong><span>C++17</span></div>
+            <pre>{`#include "motor_pwm.h"
+#include "sensor_spi.h"
+
+void setup() {
+  Serial.begin(115200);
+  spi.begin();
+  pwm.begin(1200);
+}
+
+void loop() {
+  int32_t reading =
+    sensors.read_channel(CH1);
+  motor.output(reading);
+  delay(20);
+}`}</pre>
+          </div>
+          <div className="studio-memory-pane">
+            <div className="studio-mini-head"><strong>Build Information</strong></div>
+            <div className="integration-unavailable">Compiler not connected.<br />No build or memory metrics are available.</div>
+          </div>
+        </div>
+      );
+    }
+
+    if (studioMode === 'Oscilloscope & Diagnostics') {
+      return (
+        <div className="studio-mode-workspace oscilloscope-workspace">
+          <div className="studio-scope-pane">
+            <div className="studio-mini-head"><strong>Sample waveform • not live</strong><span>No device</span></div>
+            <div className="scope-grid"><svg viewBox="0 0 520 180" preserveAspectRatio="none" aria-label="Oscilloscope signal"><polyline className="scope-line ch1" points="0,105 25,105 25,55 55,55 55,105 85,105 85,55 115,55 115,105 145,105 145,55 175,55 175,105 205,105 205,55 235,55 235,105 265,105 265,55 295,55 295,105 325,105 325,55 355,55 355,105 385,105 385,55 415,55 415,105 445,105 445,55 475,55 475,105 520,105"/><polyline className="scope-line ch2" points="0,150 70,150 70,120 100,120 100,150 150,150 150,100 190,100 190,150 240,150 240,120 300,120 300,150 360,150 360,100 420,100 420,150 520,150"/></svg></div>
+          </div>
+          <div className="studio-telemetry">
+            <div className="studio-mini-head"><strong>Device Telemetry</strong></div>
+            <div className="integration-unavailable">No hardware device is connected. Telemetry will appear here when a real device integration is configured.</div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="studio-cad-body">
+        <div className="studio-tools">
+          <span>3D Gizmos</span>
+          <button className={gizmo === 'Move' ? 'active' : ''} onClick={() => setGizmo('Move')}><Move /> Move</button>
+          <button className={gizmo === 'Rotate' ? 'active' : ''} onClick={() => setGizmo('Rotate')}><RotateCw /> Rotate</button>
+          <button className={gizmo === 'Scale' ? 'active' : ''} onClick={() => setGizmo('Scale')}><Maximize2 /> Scale</button>
+          <span>2D Vector</span><button><Layout /> Shapes</button><span>Text</span><button><Terminal /> Text</button>
+        </div>
+        <div className="cyber-model" aria-label="Interactive 3D cybernetic assembly preview">
+          <div className="cad-grid"></div>
+          <div className="robot-head"><div className="robot-face"></div><div className="robot-eye"></div></div>
+          <div className="robot-neck"></div><div className="robot-body"><i></i><i></i><i></i></div>
+          <div className="robot-arm robot-arm-left"></div><div className="robot-arm robot-arm-right"></div>
+          <div className="cad-axis axis-x"></div><div className="cad-axis axis-y"></div>
+        </div>
+        <div className="studio-preview">
+          <img src="/assets/studio.png" alt="Cybernetic website preview" />
+          <div className="studio-preview-metrics">
+            <strong>Logic Analyzer &amp; Oscilloscope: CH1 SPI CLK (3.3V)</strong>
+            <div className="studio-wave">{Array.from({ length: 8 }, (_, i) => <i key={i}></i>)}</div>
+            <div className="studio-signal"><span>CH1</span><b></b></div><div className="studio-signal"><span>CH2</span><b></b></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="studio-lab">
+      <header className="studio-lab-top">
+        <div className="studio-lab-brand"><Cpu /><div><strong>ChuhahCybers Studio</strong><span>Computer Engineering &amp; Creative Lab</span></div></div>
+        <div className={`studio-online ${apiStatus === 'online' ? '' : 'studio-offline'}`}><i></i> {apiStatus === 'connecting' ? 'CONNECTING TO STUDIO API' : apiStatus === 'online' ? `STUDIO API ONLINE • ${persistence.toUpperCase()}` : 'STUDIO API UNAVAILABLE'}</div>
+        <div className="studio-actions"><button onClick={saveWorkspace} disabled={!workspaceId || busy}><Save /> {busy ? 'Saving…' : workspaceIsSaved ? 'Saved' : 'Save'}</button><button className="studio-submit" onClick={submitWorkspace} disabled={!workspaceId || busy}><Send /> Save Submission</button><div className="studio-avatar" aria-label="Guest workspace">G</div></div>
+      </header>
+
+      <nav className="studio-mode-tabs" aria-label="Studio modes">
+        {modes.map(([name, Icon]) => (
+          <button key={name} className={studioMode === name ? 'active' : ''} onClick={() => selectStudioMode(name)}>
+            <Icon /><span>{name}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="studio-workbench">
+        <aside className="studio-explorer">
+          <div className="studio-panel-title"><strong>LAB EXPLORER</strong><Upload /></div>
+          <div className="studio-explorer-tabs">{['Hardware', 'Software', 'Assets'].map((tab) => <button key={tab} className={explorerTab === tab ? 'active' : ''} onClick={() => {
+            setExplorerTab(tab);
+            const firstFile = files.find((file) => file.category === tab.toLowerCase());
+            setSelectedFileId(firstFile?.id || '');
+          }}>{tab}</button>)}</div>
+          <div className="studio-tree">
+            <details open>
+              <summary>{explorerTab.toUpperCase()} WORKSPACE FILES</summary>
+              {filesInExplorer.map((file) => (
+                <button
+                  key={file.id}
+                  className={file.id === selectedFileId ? 'selected' : ''}
+                  onClick={() => setSelectedFileId(file.id)}
+                >
+                  {file.name}{dirtyFileIds.includes(file.id) ? ' •' : ''}
+                </button>
+              ))}
+              {!filesInExplorer.length && <span className="studio-empty-files">No files in this category.</span>}
+            </details>
+            <div className="studio-new-file">
+              <input
+                aria-label={`New ${explorerTab} file name`}
+                maxLength={120}
+                placeholder="New file name"
+                value={newFileName}
+                onChange={(event) => setNewFileName(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') createStudioFile(); }}
+              />
+              <button onClick={createStudioFile} disabled={!newFileName.trim() || !workspaceId || fileBusy}>New</button>
+            </div>
+          </div>
+        </aside>
+
+        <main className="studio-center">
+          <div className="studio-cad">
+            <div className="studio-cad-head"><input aria-label="Studio project title" value={projectTitle} maxLength={120} onChange={(event) => { setProjectTitle(event.target.value); setSaved(false); }} /><div><Maximize2 /><span>{studioMode} • {workspaceIsSaved ? 'SAVED' : 'UNSAVED'}</span></div></div>
+            {renderWorkspace()}
+          </div>
+
+          <div className="studio-terminal">
+            <div className="studio-terminal-head"><strong>LAB SIMULATION &amp; TERMINAL</strong><X /></div>
+            <div className="studio-terminal-tabs">{['Terminal Output', 'FPGA & Verilog Synthesis', 'Oscilloscope Diagnostics', 'Firmware Compiler', 'System Logs'].map((tab) => <button key={tab} className={terminalTab === tab ? 'active' : ''} onClick={() => setTerminalTab(tab)}>{tab}</button>)}</div>
+            <div className="studio-terminal-output">
+              {terminalTab === 'Terminal Output' && <>
+                <p><b>[BACKEND]</b> {apiStatus === 'online' ? 'Connected • workspace, files and submissions are persisted by the configured backend.' : apiStatus === 'offline' ? 'Not connected • workspace changes cannot be saved.' : 'Connecting…'}</p>
+                <p><b>[DATABASE]</b> {integrations?.database?.available ? 'Connected' : integrations?.database?.configured ? 'Configured but unavailable' : 'Not configured'}</p>
+                <p><b>[AI]</b> {integrations?.generativeAi?.available ? 'Gemini generation enabled; provider checked on request' : integrations?.generativeAi?.configured ? 'Credentials configured; generation disabled' : 'Not configured'}</p>
+                <p><b>[FPGA]</b> {integrations?.fpgaCompiler?.available ? 'Compiler available' : 'No compiler integration'}</p>
+                <p><b>[HARDWARE]</b> {integrations?.hardwareTelemetry?.available ? 'Device connected' : integrations?.hardwareTelemetry?.configured ? 'Endpoint configured; device adapter not installed' : 'Not configured'}</p>
+              </>}
+              {terminalTab !== 'Terminal Output' && <p><b>[{terminalTab.toUpperCase()}]</b> {terminalTab === 'Oscilloscope Diagnostics' ? 'No hardware device connected; no live readings are available.' : terminalTab === 'System Logs' ? 'Only this browser session’s API connection and save events are shown.' : 'No compiler/toolchain is configured; builds are not run.'}</p>}
+              {terminalLine && <p><b>[STATUS]</b> {terminalLine}</p>}
+              {submissionId && <p><b>[SUBMISSION]</b> Saved to local backend queue: {submissionId}</p>}
+            </div>
+          </div>
+        </main>
+
+        <aside className="studio-right">
+          <div className="studio-panel-title"><strong>LAB TOOLS &amp; AI GRAPHICS</strong></div>
+          <button onClick={() => selectStudioMode('FPGA & Digital Logic')}><CircuitBoard /> Logic Gate View</button>
+          <button onClick={() => selectStudioMode('PCB & Circuit Schematics')}><Cpu /> PCB Layout View</button>
+          <button onClick={() => selectStudioMode('2D/3D CAD & UI Graphics')}><Layout /> CAD / UI Workspace</button>
+          <button onClick={() => selectStudioMode('Oscilloscope & Diagnostics')}><Layout /> Diagnostics View</button>
+          <div className="studio-ai"><strong>GEMINI IMAGE GENERATION</strong><span>Prompt (stored with this workspace)</span><textarea value={prompt} placeholder="Describe the image to generate..." onChange={(event) => { setPrompt(event.target.value); setSaved(false); }} /><button onClick={generateAsset} disabled={!integrations?.generativeAi?.available || generating || !prompt.trim()}>{generating ? 'Generating…' : integrations?.generativeAi?.available ? 'Generate Image' : 'Configure Gemini to enable'}</button>{generationError && <small className="studio-ai-error">{generationError}</small>}{!integrations?.generativeAi?.available && <small>Set AI_PROVIDER=gemini, AI_API_KEY, AI_MODEL and AI_GENERATION_ENABLED=true on the server.</small>}{generatedAssets.map((asset) => <figure className="studio-ai-generated" key={asset.id}><img src={asset.url} alt="Generated Studio asset" /><figcaption>Generated asset · {asset.mimeType}</figcaption><a href={asset.url} download={`studio-${asset.id}`}>Download image</a></figure>)}</div>
+          <div className="studio-ready"><strong>PROJECT BACKEND</strong><small>{apiStatus === 'online' ? 'API connected' : apiStatus === 'connecting' ? 'Connecting…' : 'API unavailable'}</small><p>Workspace: {workspaceIsSaved ? 'saved' : 'unsaved changes'}</p><p>Submission endpoint stores records through the configured backend.</p><p>No company delivery or notifications are configured.</p><button onClick={submitWorkspace} disabled={!workspaceId || busy}>Save Submission</button></div>
+        </aside>
       </div>
     </div>
   );
@@ -368,17 +1172,7 @@ function PublicSite() {
         </section>
 
         <section className={`section dark-section ${currentScreen === 'Studio' ? '' : 'screen-hidden'}`} id="studio">
-          <div className="studio-layout">
-            <div className="studio-copy">
-              <span>04 / Creative Engineering</span>
-              <h2>Our Studio</h2>
-              <p>Where creativity meets technology. From research and prototyping to AI and robotics experiments.</p>
-              <button className="primary" onClick={visitStudioProjects}>Visit Studio <ArrowRight size={16} /></button>
-            </div>
-            <div className="studio-collage">
-              <img src="/assets/studio.png" alt="Creative engineering projects" />
-            </div>
-          </div>
+          <StudioLab />
         </section>
 
         <section className={`section ${currentScreen === 'About' ? '' : 'screen-hidden'}`} id="about">
@@ -553,14 +1347,8 @@ function PublicSite() {
         )}
 
         {currentScreen === 'Studio' && (
-          <section className="mobile-screen">
-            <div className="mobile-heading"><span>04 / Creative Engineering</span><h1>Our Studio</h1></div>
-            <img className="mobile-studio-image" src="/assets/studio.png" alt="Creative engineering studio" />
-            <p className="mobile-studio-copy">Where creativity meets technology: research, prototypes, AI and robotics experiments.</p>
-            <div className="mobile-card-grid compact">
-              <button className="mobile-service-card" onClick={() => visitStudioProjects('AI / ML')}><div><Bot /></div><strong>AI & Robotics</strong></button>
-              <button className="mobile-service-card" onClick={() => visitStudioProjects('Embedded')}><div><Cpu /></div><strong>3D Prototyping</strong></button>
-            </div>
+          <section className="mobile-screen mobile-studio-lab">
+            <StudioLab />
           </section>
         )}
 

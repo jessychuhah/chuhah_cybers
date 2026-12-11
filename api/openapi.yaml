@@ -1,0 +1,454 @@
+openapi: 3.1.0
+info:
+  title: ChuhahCybers Studio API
+  version: 1.0.0
+  description: Workspace persistence and project submission API.
+servers:
+  - url: http://localhost:3001
+paths:
+  /api/health:
+    get:
+      summary: Report API and provider readiness
+      responses:
+        "200":
+          description: API is running; integration availability is reported separately.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /api/ready:
+    get:
+      summary: Check whether configured persistence is reachable
+      responses:
+        "200":
+          description: Storage is reachable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, persistence]
+                properties:
+                  status:
+                    const: ready
+                  persistence:
+                    type: string
+                    enum: [local-json, postgres]
+        "503":
+          description: Storage is not reachable.
+  /api/studio/workspaces:
+    post:
+      summary: Create a Studio workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "201":
+          description: Workspace created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspace]
+                properties:
+                  workspace:
+                    $ref: "#/components/schemas/Workspace"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/studio/workspaces/{workspaceId}:
+    parameters:
+      - name: workspaceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Load a Studio workspace
+      responses:
+        "200":
+          description: Workspace loaded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspace]
+                properties:
+                  workspace:
+                    $ref: "#/components/schemas/Workspace"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      summary: Save a Studio workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "200":
+          description: Workspace saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspace]
+                properties:
+                  workspace:
+                    $ref: "#/components/schemas/Workspace"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/studio/workspaces/{workspaceId}/assets:
+    get:
+      summary: List generated images for a workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Generated image metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assets]
+                properties:
+                  assets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Asset"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/studio/workspaces/{workspaceId}/files:
+    parameters:
+      - name: workspaceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: List a workspace's editable source and asset files
+      responses:
+        "200":
+          description: Workspace files.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [files]
+                properties:
+                  files:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkspaceFile"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      summary: Create a workspace file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceFileInput"
+      responses:
+        "201":
+          description: File created.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file:
+                    $ref: "#/components/schemas/WorkspaceFile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/studio/workspaces/{workspaceId}/files/{fileId}:
+    parameters:
+      - name: workspaceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 80
+    put:
+      summary: Create or update a workspace file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceFileInput"
+      responses:
+        "200":
+          description: File saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file:
+                    $ref: "#/components/schemas/WorkspaceFile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/studio/assets/generate:
+    post:
+      summary: Generate and persist an image using the configured Gemini provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workspaceId, prompt]
+              properties:
+                workspaceId:
+                  type: string
+                  format: uuid
+                prompt:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        "201":
+          description: Image generated and persisted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asset]
+                properties:
+                  asset:
+                    $ref: "#/components/schemas/Asset"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          description: Generation rate limit reached.
+        "502":
+          description: Gemini provider request failed or returned no image.
+        "503":
+          description: Gemini is not configured or enabled.
+  /api/studio/assets/{assetId}:
+    get:
+      summary: Retrieve a generated image
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Generated image bytes.
+          content:
+            image/png: {}
+            image/jpeg: {}
+            image/webp: {}
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/studio/submissions:
+    post:
+      summary: Save a project submission to backend storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workspaceId]
+              properties:
+                workspaceId:
+                  type: string
+                  format: uuid
+      responses:
+        "201":
+          description: Submission recorded; this does not notify or deliver it to company staff.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submission]
+                properties:
+                  submission:
+                    $ref: "#/components/schemas/Submission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  schemas:
+    WorkspaceInput:
+      type: object
+      required: [title, mode, prompt]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        mode:
+          type: string
+          enum:
+            - FPGA & Digital Logic
+            - PCB & Circuit Schematics
+            - Embedded Firmware (C++)
+            - 2D/3D CAD & UI Graphics
+            - Oscilloscope & Diagnostics
+        prompt:
+          type: string
+          maxLength: 2000
+    Workspace:
+      allOf:
+        - $ref: "#/components/schemas/WorkspaceInput"
+        - type: object
+          required: [id, updatedAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            updatedAt:
+              type: string
+              format: date-time
+    WorkspaceFileInput:
+      type: object
+      required: [name, category, language, content]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          enum: [hardware, software, assets]
+        language:
+          type: string
+          enum: [cpp, css, html, javascript, json, markdown, svg, text, verilog]
+        content:
+          type: string
+          maxLength: 200000
+    WorkspaceFile:
+      allOf:
+        - $ref: "#/components/schemas/WorkspaceFileInput"
+        - type: object
+          required: [id, updatedAt]
+          properties:
+            id:
+              type: string
+              maxLength: 80
+            updatedAt:
+              type: string
+              format: date-time
+    Submission:
+      type: object
+      required: [id, workspaceId, title, mode, prompt, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        mode:
+          type: string
+        prompt:
+          type: string
+        status:
+          const: received
+        createdAt:
+          type: string
+          format: date-time
+    Asset:
+      type: object
+      required: [id, workspaceId, prompt, mimeType, createdAt, url]
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspaceId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        mimeType:
+          type: string
+          enum: [image/png, image/jpeg, image/webp]
+        createdAt:
+          type: string
+          format: date-time
+        url:
+          type: string
+          format: uri-reference
+    ProviderReadiness:
+      type: object
+      required: [configured, available]
+      properties:
+        configured:
+          type: boolean
+        available:
+          type: boolean
+    Health:
+      type: object
+      required: [status, persistence, integrations]
+      properties:
+        status:
+          type: string
+          enum: [online, degraded]
+        persistence:
+          type: string
+          enum: [local-json, postgres]
+        integrations:
+          type: object
+          properties:
+            database:
+              $ref: "#/components/schemas/ProviderReadiness"
+            generativeAi:
+              $ref: "#/components/schemas/ProviderReadiness"
+            fpgaCompiler:
+              $ref: "#/components/schemas/ProviderReadiness"
+            hardwareTelemetry:
+              $ref: "#/components/schemas/ProviderReadiness"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
