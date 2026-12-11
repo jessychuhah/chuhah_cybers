@@ -40,6 +40,44 @@ const serviceExamples = {
   ],
 };
 
+const projectCategories = ['All', 'Web Apps', 'AI / ML', 'IoT', 'Embedded'];
+const projects = [
+  { image: 'projects.png', title: 'Connected Engineering Hub', type: 'Focus App · Mobile + Web Platform', category: 'Web Apps' },
+  { image: 'studio.png', title: 'Creative AI Generator', type: 'AI · Generative Interface', category: 'AI / ML' },
+  { image: 'systems.png', title: 'IoT Device Monitor', type: 'IoT · Remote Telemetry', category: 'IoT' },
+  { image: 'home.png', title: 'Embedded Control System', type: 'Hardware · Real-time System', category: 'Embedded' },
+];
+
+const systemDemonstrations = {
+  'IoT Monitor': {
+    title: 'IoT Device Monitor',
+    status: 'Demonstration',
+    metrics: [
+      { icon: Radio, value: '26°C', label: 'Temperature' },
+      { icon: BarChart3, value: '62%', label: 'Humidity' },
+      { icon: Radio, value: 'Strong', label: 'Signal' },
+    ],
+  },
+  'AI Demo': {
+    title: 'AI Inference Demo',
+    status: 'Simulation',
+    metrics: [
+      { icon: BrainCircuit, value: '98.4%', label: 'Confidence' },
+      { icon: BarChart3, value: '124ms', label: 'Response time' },
+      { icon: Bot, value: 'Ready', label: 'Model status' },
+    ],
+  },
+  Hardware: {
+    title: 'Hardware Bench',
+    status: 'Simulation',
+    metrics: [
+      { icon: Cpu, value: '3.2GHz', label: 'Processor' },
+      { icon: Radio, value: 'Online', label: 'Board status' },
+      { icon: BarChart3, value: '38°C', label: 'Core temperature' },
+    ],
+  },
+};
+
 function ExampleCard({ example, onUnavailable }) {
   const actionText = example.kind === 'website'
     ? 'Visit website'
@@ -131,6 +169,8 @@ function PublicSite() {
   const [sent, setSent] = useState(false);
   const [currentScreen, setCurrentScreen] = useState('Landing');
   const [selectedService, setSelectedService] = useState(null);
+  const [projectFilter, setProjectFilter] = useState('All');
+  const [activeSystem, setActiveSystem] = useState('IoT Monitor');
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantInput, setAssistantInput] = useState('');
   const [assistantReply, setAssistantReply] = useState('');
@@ -143,6 +183,14 @@ function PublicSite() {
   const unavailableDestination = (title) => {
     setDestinationNotice(`${title}: destination not available yet. An administrator can add the link when publishing this example.`);
   };
+  const visitStudioProjects = () => {
+    setProjectFilter('AI / ML');
+    goTo('Projects');
+  };
+  const visibleProjects = projectFilter === 'All'
+    ? projects
+    : projects.filter((project) => project.category === projectFilter);
+  const selectedDemonstration = systemDemonstrations[activeSystem];
   const installApp = async () => {
     if (!installPrompt) {
       setInstallNotice('Use your browser menu to install the app or add it to your home screen.');
@@ -181,7 +229,6 @@ function PublicSite() {
           {nav.map((item) => <button className={currentScreen === item ? 'selected' : ''} key={item} onClick={() => goTo(item)}>{item}</button>)}
         </nav>
         <button className="consult-button" onClick={() => goTo('Consult')}>Consult</button>
-        <button className="install-app-button" onClick={installApp}>Install app</button>
       </header>
 
       <main className="desktop-site">
@@ -263,14 +310,21 @@ function PublicSite() {
             <h2>Our Projects</h2>
             <p>Innovative solutions. Real-world impact.</p>
           </div>
-          <div className="filter-row"><button className="active">All</button><button>Web Apps</button><button>AI / ML</button><button>IoT</button><button>Embedded</button></div>
+          <div className="filter-row" aria-label="Filter projects">
+            {projectCategories.map((category) => (
+              <button
+                type="button"
+                key={category}
+                className={projectFilter === category ? 'active' : ''}
+                aria-pressed={projectFilter === category}
+                onClick={() => setProjectFilter(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
           <div className="project-grid">
-            {[
-              ['projects.png', 'Connected Engineering Hub', 'Focus App · Mobile + Web Platform'],
-              ['studio.png', 'Creative AI Generator', 'AI · Generative Interface'],
-              ['systems.png', 'IoT Device Monitor', 'IoT · Remote Telemetry'],
-              ['home.png', 'Embedded Control System', 'Hardware · Real-time System'],
-            ].map(([image, title, type]) => (
+            {visibleProjects.map(({ image, title, type }) => (
               <article className="project-card" key={title}>
                 <div className="project-image"><img src={`/assets/${image}`} alt={title} /></div>
                 <div><h3>{title}</h3><span>{type}</span></div>
@@ -287,14 +341,26 @@ function PublicSite() {
                 <h2>Engineering Systems</h2>
                 <p>Explore demonstrations and technical interfaces.</p>
               </div>
-              <div className="tabs"><button className="active">IoT Monitor</button><button>AI Demo</button><button>Hardware</button></div>
+              <div className="tabs" aria-label="System demonstrations">
+                {Object.keys(systemDemonstrations).map((system) => (
+                  <button
+                    type="button"
+                    key={system}
+                    className={activeSystem === system ? 'active' : ''}
+                    aria-pressed={activeSystem === system}
+                    onClick={() => setActiveSystem(system)}
+                  >
+                    {system}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="monitor">
-              <div className="monitor-head"><strong>IoT Device Monitor</strong><span>Demonstration</span></div>
+              <div className="monitor-head"><strong>{selectedDemonstration.title}</strong><span>{selectedDemonstration.status}</span></div>
               <div className="monitor-stats">
-                <div><Radio /><b>26°C</b><small>Temperature</small></div>
-                <div><BarChart3 /><b>62%</b><small>Humidity</small></div>
-                <div><Radio /><b>Strong</b><small>Signal</small></div>
+                {selectedDemonstration.metrics.map(({ icon: Icon, value, label }) => (
+                  <div key={label}><Icon /><b>{value}</b><small>{label}</small></div>
+                ))}
               </div>
               <div className="chart"><div className="chart-line"></div></div>
             </div>
@@ -307,7 +373,7 @@ function PublicSite() {
               <span>04 / Creative Engineering</span>
               <h2>Our Studio</h2>
               <p>Where creativity meets technology. From research and prototyping to AI and robotics experiments.</p>
-              <button className="primary">Visit Studio <ArrowRight size={16} /></button>
+              <button className="primary" onClick={visitStudioProjects}>Visit Studio <ArrowRight size={16} /></button>
             </div>
             <div className="studio-collage">
               <img src="/assets/studio.png" alt="Creative engineering projects" />
@@ -434,14 +500,21 @@ function PublicSite() {
         {currentScreen === 'Projects' && (
           <section className="mobile-screen">
             <div className="mobile-heading"><span>02 / Portfolio</span><h1>Our Projects</h1><p>Innovative solutions. Real-world impact.</p></div>
-            <div className="mobile-filter"><button className="active">All</button><button>Web Apps</button><button>AI / ML</button><button>IoT</button></div>
+            <div className="mobile-filter" aria-label="Filter projects">
+              {projectCategories.map((category) => (
+                <button
+                  type="button"
+                  key={category}
+                  className={projectFilter === category ? 'active' : ''}
+                  aria-pressed={projectFilter === category}
+                  onClick={() => setProjectFilter(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
             <div className="mobile-project-grid">
-              {[
-                ['projects.png', 'Connected Engineering Hub', 'Mobile + Web'],
-                ['studio.png', 'Creative AI Generator', 'AI / ML'],
-                ['systems.png', 'IoT Device Monitor', 'IoT'],
-                ['home.png', 'Embedded Control System', 'Hardware'],
-              ].map(([image, title, type]) => (
+              {visibleProjects.map(({ image, title, type }) => (
                 <article className="mobile-project-card" key={title}>
                   <img src={`/assets/${image}`} alt={title} />
                   <div><strong>{title}</strong><span>{type}</span></div>
@@ -454,12 +527,25 @@ function PublicSite() {
         {currentScreen === 'Systems' && (
           <section className="mobile-screen">
             <div className="mobile-heading"><span>03 / Live Systems</span><h1>Engineering Systems</h1><p>Interactive system demonstrations.</p></div>
+            <div className="tabs mobile-system-tabs" aria-label="System demonstrations">
+              {Object.keys(systemDemonstrations).map((system) => (
+                <button
+                  type="button"
+                  key={system}
+                  className={activeSystem === system ? 'active' : ''}
+                  aria-pressed={activeSystem === system}
+                  onClick={() => setActiveSystem(system)}
+                >
+                  {system}
+                </button>
+              ))}
+            </div>
             <div className="mobile-monitor">
-              <div className="mobile-monitor-head"><strong>IoT Device Monitor</strong><span>Demonstration</span></div>
+              <div className="mobile-monitor-head"><strong>{selectedDemonstration.title}</strong><span>{selectedDemonstration.status}</span></div>
               <div className="mobile-monitor-stats">
-                <div><Radio /><strong>26°C</strong><small>Temperature</small></div>
-                <div><BarChart3 /><strong>62%</strong><small>Humidity</small></div>
-                <div><Radio /><strong>Strong</strong><small>Signal</small></div>
+                {selectedDemonstration.metrics.map(({ icon: Icon, value, label }) => (
+                  <div key={label}><Icon /><strong>{value}</strong><small>{label}</small></div>
+                ))}
               </div>
               <div className="chart"><div className="chart-line"></div></div>
             </div>
@@ -472,8 +558,8 @@ function PublicSite() {
             <img className="mobile-studio-image" src="/assets/studio.png" alt="Creative engineering studio" />
             <p className="mobile-studio-copy">Where creativity meets technology: research, prototypes, AI and robotics experiments.</p>
             <div className="mobile-card-grid compact">
-              <button className="mobile-service-card"><div><Bot /></div><strong>AI & Robotics</strong></button>
-              <button className="mobile-service-card"><div><Cpu /></div><strong>3D Prototyping</strong></button>
+              <button className="mobile-service-card" onClick={() => visitStudioProjects('AI / ML')}><div><Bot /></div><strong>AI & Robotics</strong></button>
+              <button className="mobile-service-card" onClick={() => visitStudioProjects('Embedded')}><div><Cpu /></div><strong>3D Prototyping</strong></button>
             </div>
           </section>
         )}
